@@ -1,0 +1,57 @@
+# devenv inputs for {{ project_name }}.
+#
+# Pin devenv-stdlib as a flake input and put the loader call in ./devenv.nix.
+# Do not import the pin under `imports:` with `flake: false` - that pulls the
+# remote's devenv.nix, which on this package is the dogfood checkout, not a
+# consumer module.
+#
+# yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
+inputs:
+  # Prefer a release tag once published; otherwise a commit SHA.
+  devenv-stdlib:
+    url: github:devenv-stdlib/devenv-stdlib/{{ stdlib_ref }}
+
+  # Reuse the pin's locked nixpkgs so the tree and the framework evaluate one.
+  nixpkgs:
+    follows: devenv-stdlib/nixpkgs
+
+  # Match the modules this pin was tested against (see devenv.lock on the pin).
+  devenv:
+    url: github:cachix/devenv/v{{ devenv_version }}?dir=src/modules
+
+  git-hooks:
+    url: github:cachix/git-hooks.nix
+
+  treefmt-nix:
+    url: github:numtide/treefmt-nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+{%- if enable_python %}
+
+  # Needed when languages.python.version is set (local shell and CI cells).
+  nixpkgs-python:
+    url: github:cachix/nixpkgs-python
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+{%- endif %}
+{%- if enable_rust %}
+
+  # Needed for Rust channels other than nixpkgs (stable/beta/nightly matrices).
+  rust-overlay:
+    url: github:oxalica/rust-overlay
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+{%- endif %}
+
+  # Private backend for stdlib.log - tools and presets use stdlib.log, not this.
+  nix-log:
+    url: github:rvolosatovs/nix-log
+
+# Local devenv.nix holds the load call.
+imports:
+  - ./devenv.nix
+
+require_version: true

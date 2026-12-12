@@ -1,0 +1,40 @@
+# CI for {{ project_name }}.
+#
+# Runs the same devenv shell developers use: `devenv test` executes the git
+# hooks and enterTest from the framework. Keep the runner aligned with the
+# hosts devenv-stdlib supports (current Ubuntu LTS and the previous one).
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: {% raw %}ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}{% endraw %}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: devenv test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      # CLI pinned to the locked modules rev, matching devenv.yaml
+      # `require_version: true`.
+      - name: Install devenv
+        run: |
+          rev="$(jq -r '.nodes.devenv.locked.rev' devenv.lock)"
+          nix profile add "github:cachix/devenv/${rev}"
+
+      - name: devenv test
+        run: devenv test

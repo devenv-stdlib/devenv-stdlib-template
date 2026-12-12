@@ -1,0 +1,54 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+Built on [devenv-stdlib](https://github.com/devenv-stdlib/devenv-stdlib): a
+pinned Nix flake input that supplies the devenv framework catalog, presets,
+tools, linters, debtmap policy and fail-closed obligation checks. This
+repository holds only *your* composition.
+
+## Getting started
+
+```bash
+devenv shell     # first entry resolves inputs into devenv.lock
+```
+
+Then:
+
+1. Edit `devenv.local.nix` (project name, languages, version bounds).
+2. Add your own presets under `presets/<category>/` and tools under `tools/`.
+3. Commit `devenv.lock` after the first shell entry.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `devenv.nix` | Imports `inputs.devenv-stdlib.lib.devenv.load { presets = [ ./presets ]; tools = [ ./tools ]; }` |
+| `devenv.yaml` | Pins `devenv-stdlib` (and reuses its `nixpkgs`) |
+| `devenv.local.nix` | Committed team overrides: `name`, `languages.*`, `supported.*` |
+| `flake.nix` | Optional flake view of the same pin (not the shell entry) |
+| `presets/` | Your composition, one directory per category |
+| `tools/` | Your own tool declarations (optional) |
+{% if enable_starter_presets %}| `presets/starter/` | Starter composition enabled in `devenv.nix`; meets the 2.0 obligations |{% endif %}
+{% if enable_ci %}| `.github/workflows/ci.yml` | CI that runs `devenv test` |{% endif %}
+
+## Updating
+
+| What you type | What it does |
+| --- | --- |
+| `copier update` | Re-renders this project from the Copier template, keeping your answers and merging your local edits |
+| `devenv update devenv-stdlib` | Moves the framework pin in `devenv.lock` |
+| `devenv update` | Refreshes all flake inputs in `devenv.lock` |
+
+After a pin or lock change, re-enter `devenv shell` (or `direnv reload`).
+
+## Policies
+
+Evaluation fails closed until every applicable obligation is met, provided by
+something outside devenv, or waived with a non-empty reason
+(`stdlib.policy.<family>.<capability>`). The starter presets cover the default
+set; see the [devenv-stdlib documentation](https://devenv-stdlib.github.io/devenv-stdlib/).
+
+## Agent docs
+
+{% if enable_agent_docs %}See `AGENTS.md`.{% else %}This project ships no `AGENTS.md`; add one if you use coding agents.{% endif %}

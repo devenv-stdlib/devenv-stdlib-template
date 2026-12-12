@@ -1,0 +1,42 @@
+# AGENTS.md
+
+Guidance for coding agents working in {{ project_name }}.
+
+## What this repository is
+
+A devenv-stdlib enabled project. The framework (presets, tools, linters,
+policies) comes from the `devenv-stdlib` flake input pinned in `devenv.yaml`;
+this repository holds local composition only. Do not vendor or copy stdlib
+code here - change the pin or your own presets instead.
+
+## Agent skills
+
+devenv-stdlib ships agent skills with the framework: `.agents/skills/` in the
+library repository (Cursor reads that directory natively), covering
+brainstorming, planning, TDD, debugging, review, OpenSpec and Spec Kit
+workflows. They arrive with the pin, so you get new ones by bumping
+`devenv-stdlib` - do not re-vendor them into this project. See the library's
+`docs/content/skills.md` for the catalog and sources.
+
+To use them in a checkout of this project, either work inside the library
+checkout's skill setup or install the ones you need with the Vercel skills CLI:
+
+```bash
+skills add <owner>/<repo> --skill <name> -a cursor -y
+```
+
+## Ground rules
+
+- Run `devenv shell` once, then use `devenv test` (hooks + enterTest) as the
+  check before claiming work is done.
+- Hooks, formatters and linters come from the framework; do not disable a
+  linter to get a change through. `devenv test` runs the same checks CI does.
+- `devenv.local.nix` is the place for language switches and version bounds;
+  `supported.<lang>.min` is required when a language is enabled.
+- Open policy obligations are errors by default. Cover them with a preset,
+  `providedBy = [ ... ]` or a reasoned `waiver` - never with
+  `stdlib.policy.strict = false`.
+- Commit messages follow Conventional Commits (commitlint runs when the
+  starter presets are enabled).
+- `.debtmap.toml`, `mise.toml` and similar files are generated from Nix
+  options; edit the options, not the generated files.

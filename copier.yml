@@ -1,0 +1,193 @@
+# Copier template for devenv-stdlib enabled projects.
+#
+# The generated project pins devenv-stdlib as a Nix flake input; it never
+# vendors stdlib code. `copier update` re-renders from this template and does a
+# 3-way merge against the answers recorded in .copier-answers.yml, so keep
+# template files free of generated junk and never invent content at render
+# time (timestamps, random ids) that would poison the merge.
+#
+# Question docs: https://copier.readthedocs.io/en/stable/configuring/
+
+# The template lives under template/ so this repo's own README, LICENSE and
+# copier.yml never land in the generated project.
+_subdirectory: template
+
+# Only files ending in .jinja are rendered; everything else is copied byte for
+# byte.
+_templates_suffix: .jinja
+
+# .copier-answers.yml records the answers plus _commit/_src_path, which is what
+# makes `copier update` possible. It is rendered by
+# template/{{ _copier_conf.answers_file }}.jinja.
+_answers_file: .copier-answers.yml
+
+# Never render these even if they appear under template/. Conditional entries
+# let one template cover optional pieces; the empty pattern (feature on) is
+# harmless.
+_exclude:
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".DS_Store"
+  - "{% if not enable_ci %}.github{% endif %}"
+  - "{% if not enable_starter_presets %}presets/starter{% endif %}"
+  - "{% if not enable_agent_docs %}AGENTS.md{% endif %}"
+  - "{% if not enable_devcontainer %}.devcontainer{% endif %}"
+
+# The devenv shell in devenv-stdlib ships Copier 9.x (modules/packages/default.nix).
+_min_copier_version: "9.0.0"
+
+# Jinja settings shared by every rendered file (defaults spelled out).
+_envops:
+  block_start_string: "{%"
+  block_end_string: "%}"
+  variable_start_string: "{{"
+  variable_end_string: "}}"
+  comment_start_string: "{#"
+  comment_end_string: "#}"
+  keep_trailing_newline: true
+
+# ---------------------------------------------------------------------------
+# Project identity
+# ---------------------------------------------------------------------------
+
+project_name:
+  type: str
+  help: Human-readable project name.
+  default: "{{ _folder_name | replace('-', ' ') | replace('_', ' ') | title }}"
+
+project_slug:
+  type: str
+  help: Directory and package slug (lowercase, hyphens).
+  default: "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
+  validator: >-
+    {% if project_slug != project_slug | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') %}
+    Use lowercase letters, digits and hyphens only (for example my-project).
+    {% endif %}
+
+project_description:
+  type: str
+  help: One-line description for README.md and flake.nix.
+  default: A devenv-stdlib enabled project.
+
+# ---------------------------------------------------------------------------
+# devenv-stdlib pin
+# ---------------------------------------------------------------------------
+
+stdlib_ref:
+  type: str
+  help: >-
+    devenv-stdlib git ref to pin: a release tag, or a commit SHA while no tag
+    exists. Written as github:devenv-stdlib/devenv-stdlib/<ref> in devenv.yaml
+    and flake.nix.
+  default: main
+
+devenv_version:
+  type: str
+  help: >-
+    devenv release the pin was tested against (devenv.yaml modules tag and
+    devenv.nix latestVersion).
+  default: "2.4.0"
+
+# ---------------------------------------------------------------------------
+# Languages. Each answer drives devenv.local.nix, presets/starter/languages.nix
+# and the devenv.yaml inputs (nixpkgs-python, rust-overlay).
+# ---------------------------------------------------------------------------
+
+enable_python:
+  type: bool
+  help: Enable the Python toolchain (ruff, pyright, debtmap) presets?
+  default: true
+
+python_min:
+  type: str
+  help: >-
+    Minimum supported Python version. Must be a non-EOL release in the pin's
+    modules/languages/catalog.json.
+  default: "3.14"
+  when: "{{ enable_python }}"
+
+enable_rust:
+  type: bool
+  help: Enable the Rust toolchain (rustfmt, clippy, debtmap) presets?
+  default: false
+
+rust_min:
+  type: str
+  help: >-
+    Minimum supported Rust version (edition 2024 needs 1.85+). Must be a
+    non-EOL release in the pin's modules/languages/catalog.json.
+  default: "1.98.0"
+  when: "{{ enable_rust }}"
+
+enable_go:
+  type: bool
+  help: Enable the Go toolchain (gofmt, golangci-lint, debtmap) presets?
+  default: false
+
+go_min:
+  type: str
+  help: >-
+    Minimum supported Go version. Must be a non-EOL release in the pin's
+    modules/languages/catalog.json.
+  default: "1.27"
+  when: "{{ enable_go }}"
+
+enable_javascript:
+  type: bool
+  help: Enable the JavaScript toolchain (prettier, biome, debtmap) presets?
+  default: false
+
+nodejs_min:
+  type: str
+  help: >-
+    Minimum supported Node.js version. Must be a non-EOL release in the pin's
+    modules/languages/catalog.json.
+  default: "26"
+  when: "{{ enable_javascript }}"
+
+# ---------------------------------------------------------------------------
+# Optional pieces
+# ---------------------------------------------------------------------------
+
+enable_ci:
+  type: bool
+  help: Include the GitHub Actions workflow (.github/workflows/ci.yml)?
+  default: true
+
+enable_starter_presets:
+  type: bool
+  help: >-
+    Include presets/starter/ (the library's starter composition that meets the
+    2.0 obligations) and enable it in devenv.nix? Without it evaluation fails
+    closed until you provide or waive every obligation.
+  default: true
+
+enable_agent_docs:
+  type: bool
+  help: Include AGENTS.md with agent guidance pointing at the stdlib skills?
+  default: true
+
+enable_devcontainer:
+  type: bool
+  help: Include .devcontainer/devcontainer.json for Codespaces / Dev Containers?
+  default: false
+
+# ---------------------------------------------------------------------------
+# Post-copy guidance. Rendered with the answers, so it names the real slug.
+# ---------------------------------------------------------------------------
+
+_message_after_copy: |
+  {{ project_slug }} created from the devenv-stdlib Copier template.
+
+  Next steps:
+    cd <the directory you generated into>
+    git init && git add . && git commit -m "chore: scaffold from template"
+    devenv shell        # first entry locks inputs into devenv.lock
+
+  Later, pull template changes (keeps your answers and local edits):
+    copier update
+
+_message_after_update: |
+  Template update applied to {{ project_slug }}.
+  Review the diff (git diff), resolve any conflicts, then commit.

@@ -1,0 +1,30 @@
+# devenv state
+.devenv
+.devenv*
+
+# direnv
+.direnv
+
+# Nix build leftovers
+result
+result-*
+
+# Secrets (SecretSpec dotenv)
+.env
+
+# Generated from Nix options - edit the options, not these files
+.pre-commit-config.yaml
+.debtmap.toml
+mise.toml
+
+# JUnit reports and local act transcripts
+/junit/
+/act_run.log
+
+# lychee link-check cache (git-hooks)
+.lycheecache
+
+# Agent scratch / editor state
+__pycache__/
+*.py[cod]
+node_modules/

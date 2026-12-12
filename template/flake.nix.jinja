@@ -1,0 +1,30 @@
+# Optional consumer flake: pins devenv-stdlib and reuses its nixpkgs.
+#
+# This is NOT the shell entry. `devenv shell` reads devenv.yaml + devenv.nix
+# (devenv.lock is the canonical lock). Keep this flake for tools that speak
+# flakes (nix develop wrappers, editors, CI caching) and for `nix flake update`.
+# The pin publishes lib only - there is no devenvModules output - so attach
+# the loader in devenv.nix, not here.
+{
+  description = "{{ project_description }}";
+
+  inputs = {
+    # Prefer a release tag once published; otherwise a commit SHA.
+    devenv-stdlib.url = "github:devenv-stdlib/devenv-stdlib/{{ stdlib_ref }}";
+
+    # `follows` is flake lockfile wiring, not a binary cache / substituter.
+    # It reuses the nixpkgs the pin already locked, so your tree and the
+    # framework evaluate one nixpkgs instead of fetching a second one.
+    nixpkgs.follows = "devenv-stdlib/nixpkgs";
+  };
+
+  outputs = _inputs: {
+    # The pin's only flake output is lib. Attach it in devenv.nix:
+    #   imports = [
+    #     (inputs.devenv-stdlib.lib.devenv.load {
+    #       presets = [ ./presets ];
+    #       tools = [ ./tools ];
+    #     })
+    #   ];
+  };
+}

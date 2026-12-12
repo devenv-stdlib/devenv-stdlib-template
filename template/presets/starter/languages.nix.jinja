@@ -1,0 +1,36 @@
+# Language providers for every enabled language family.
+#
+# Category policy keeps each leaf inert until its language is on in
+# devenv.local.nix, so this file can list providers you have not enabled yet.
+{ presets, ... }:
+{
+  description = "Starter language providers for the obligation families.";
+  categoryPolicy = false;
+  when = _: true;
+  includes = [
+{%- if enable_python %}
+    presets.python.supported
+    presets.python.debtmap
+    presets.python.lint.ruff
+    presets.python.type.pyright
+{%- endif %}
+{%- if enable_rust %}
+    presets.rust.supported
+    presets.rust.debtmap
+    presets.rust.lint.rustfmt
+    presets.rust.lint.clippy
+{%- endif %}
+{%- if enable_go %}
+    presets.go.supported
+    presets.go.debtmap
+    presets.go.lint.gofmt
+    presets.go.lint.golangci-lint
+{%- endif %}
+{%- if enable_javascript %}
+    presets.javascript.supported
+    presets.javascript.debtmap
+    presets.javascript.lint.prettier
+    presets.javascript.lint.biome
+{%- endif %}
+  ];
+}

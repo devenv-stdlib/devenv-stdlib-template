@@ -1,0 +1,33 @@
+# {{ project_name }}
+#
+# The framework catalog, linters, debtmap policy and fail-closed policy all
+# come from lib.devenv.load: import its result as one module. Pass only YOUR
+# directories - the framework's presets/ and tools/ are built in.
+#
+# presets directories hold one directory per category
+# (presets/acme/baseline.nix -> presets.acme.baseline). A missing presets path
+# fails evaluation; tools are optional.
+{ inputs, ... }:
+{
+  # Keep the CLI and modules in step with devenv.yaml `require_version: true`.
+  devenv.latestVersion = "{{ devenv_version }}";
+
+  imports = [
+    (inputs.devenv-stdlib.lib.devenv.load {
+      presets = [ ./presets ];
+      tools = [ ./tools ];
+    })
+  ];
+{%- if enable_starter_presets %}
+
+  # presets/starter/ covers the 2.0 obligations for the enabled languages.
+  presets.starter.baseline.enable = true;
+{%- endif %}
+
+  # Project policy (all shipped by the loader above):
+  # linters.nixfmt.enable = true;
+  # debtmap.thresholds.complexity = 15;
+  # stdlib.policy.docs.link-check.waiver = "checked by the scheduled link job";
+  # stdlib.policy.python.mode = "warn"; # strict | warn | off per family
+  # stdlib.policy.ci.graceUntil = "2026-12-31"; # ISO date, per id or global
+}

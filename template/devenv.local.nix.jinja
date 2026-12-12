@@ -1,0 +1,54 @@
+# Local overrides for {{ project_name }}.
+#
+# Committed on purpose: this is where the team sets the project name, turns
+# languages on and narrows version ranges. Machine-only or secret settings go
+# in an untracked file instead.
+#
+# `supported.<lang>.min` is required when a language is on; optional max and
+# unsupported bound the range. Versions must be non-EOL entries of the pin's
+# modules/languages/catalog.json.
+{ ... }:
+{
+  name = "{{ project_slug }}";
+{%- if enable_python %}
+
+  languages.python = {
+    enable = true;
+    version = "{{ python_min }}";
+    venv.enable = true;
+  };
+  supported.python.min = "{{ python_min }}";
+{%- endif %}
+{%- if enable_rust %}
+
+  languages.rust.enable = true;
+  supported.rust.min = "{{ rust_min }}";
+  supported.rust.edition = "2024"; # keep in step with Cargo.toml; needs rustc 1.85+
+{%- endif %}
+{%- if enable_go %}
+
+  languages.go.enable = true;
+  supported.go.min = "{{ go_min }}";
+{%- endif %}
+{%- if enable_javascript %}
+
+  languages.javascript = {
+    enable = true;
+    npm.enable = true;
+  };
+  supported.javascript.runtimes = [ "nodejs" ];
+  supported.javascript.nodejs.min = "{{ nodejs_min }}";
+{%- endif %}
+
+  # packages = [ pkgs.hello ];
+
+  # .debtmap.toml is generated from these options. Do not edit that file.
+  # debtmap.thresholds.complexity = 15;
+  # debtmap.output.defaultFormat = "json"; # default is terminal; also markdown
+
+  # Fail-closed obligations (see docs/content/stdlib.md#policy). Soft knobs
+  # are explicit; defaults stay strict.
+  # stdlib.policy.strict = false; # warn instead of fail globally
+  # stdlib.policy.python.mode = "warn"; # strict | warn | off per family
+  # stdlib.policy.ci.graceUntil = "2026-12-31"; # ISO date, per family id
+}
