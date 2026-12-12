@@ -1,0 +1,8 @@
+Copyright (c) 2026 devenv-stdlib contributors
+
+License: TBD.
+
+This is a placeholder. The devenv-stdlib library repository does not ship a
+LICENSE file either, so there is no existing license choice to match. Before
+publishing this template, replace this file with the chosen license text (and
+add the matching `license` field to the repository metadata).

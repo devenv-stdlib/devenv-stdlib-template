@@ -1,0 +1,14 @@
+# Rendering output from local tests
+/out/
+/out-*/
+/copier-test-*/
+
+# Copier / Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
