@@ -11,26 +11,25 @@ code here - change the pin or your own presets instead.
 
 ## Agent skills
 
-devenv-stdlib ships agent skills with the framework: `.agents/skills/` in the
-library repository (Cursor reads that directory natively), covering
-brainstorming, planning, TDD, debugging, review, OpenSpec and Spec Kit
-workflows. They arrive with the pin, so you get new ones by bumping
-`devenv-stdlib` - do not re-vendor them into this project. See the library's
-`docs/content/skills.md` for the catalog and sources.
-
-To use them in a checkout of this project, either work inside the library
-checkout's skill setup or install the ones you need with the Vercel skills CLI:
+The devenv-stdlib framework ships agent skills in the library repository
+(`.agents/skills/`, Cursor project scope): brainstorming, planning, TDD,
+debugging, review, OpenSpec and Spec Kit workflows. They are not copied into
+this project - they belong to the `devenv-stdlib` pin, and newer ones arrive
+when you bump it. Run your agent from the library checkout to use them there,
+or install a skill into this tree yourself with the Vercel skills CLI:
 
 ```bash
 skills add <owner>/<repo> --skill <name> -a cursor -y
 ```
 
+See the library's `docs/content/skills.md` for the catalog and sources.
+
 ## Ground rules
 
-- Run `devenv shell` once, then use `devenv test` (hooks + enterTest) as the
-  check before claiming work is done.
+- Run `devenv shell` once, then `devenv test` (builds the shell, runs
+  enterTest) before claiming work is done.
 - Hooks, formatters and linters come from the framework; do not disable a
-  linter to get a change through. `devenv test` runs the same checks CI does.
+  linter to get a change through.
 - `devenv.local.nix` is the place for language switches and version bounds;
   `supported.<lang>.min` is required when a language is enabled.
 - Open policy obligations are errors by default. Cover them with a preset,

@@ -90,13 +90,14 @@ devenv_version:
   default: "2.4.0"
 
 # ---------------------------------------------------------------------------
-# Languages. Each answer drives devenv.local.nix, presets/starter/languages.nix
-# and the devenv.yaml inputs (nixpkgs-python, rust-overlay).
+# Languages. Each answer drives devenv.local.nix and the devenv.yaml inputs
+# (nixpkgs-python, rust-overlay). presets/starter/languages.nix lists every
+# provider; category policy keeps them inert until the language is on.
 # ---------------------------------------------------------------------------
 
 enable_python:
   type: bool
-  help: Enable the Python toolchain (ruff, pyright, debtmap) presets?
+  help: Turn on languages.python (and supported.python.min) in devenv.local.nix?
   default: true
 
 python_min:
@@ -109,7 +110,7 @@ python_min:
 
 enable_rust:
   type: bool
-  help: Enable the Rust toolchain (rustfmt, clippy, debtmap) presets?
+  help: Turn on languages.rust (and supported.rust.*) in devenv.local.nix?
   default: false
 
 rust_min:
@@ -122,7 +123,7 @@ rust_min:
 
 enable_go:
   type: bool
-  help: Enable the Go toolchain (gofmt, golangci-lint, debtmap) presets?
+  help: Turn on languages.go (and supported.go.min) in devenv.local.nix?
   default: false
 
 go_min:
@@ -135,7 +136,7 @@ go_min:
 
 enable_javascript:
   type: bool
-  help: Enable the JavaScript toolchain (prettier, biome, debtmap) presets?
+  help: Turn on languages.javascript (and supported.javascript.*) in devenv.local.nix?
   default: false
 
 nodejs_min:

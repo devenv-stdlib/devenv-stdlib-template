@@ -1,10 +1,13 @@
-# Optional consumer flake: pins devenv-stdlib and reuses its nixpkgs.
+# Optional flake view of the same pin.
 #
 # This is NOT the shell entry. `devenv shell` reads devenv.yaml + devenv.nix
-# (devenv.lock is the canonical lock). Keep this flake for tools that speak
-# flakes (nix develop wrappers, editors, CI caching) and for `nix flake update`.
-# The pin publishes lib only - there is no devenvModules output - so attach
-# the loader in devenv.nix, not here.
+# (devenv.lock is the canonical lock). Keep this flake for tools that read
+# flake inputs (`nix flake metadata`, editors, `nix flake update`) - it has no
+# outputs on purpose, because the pin publishes lib only and the loader is
+# attached in devenv.nix.
+#
+# Two locks, two owners: `devenv update` moves devenv.lock,
+# `nix flake update` moves flake.lock.
 {
   description = "{{ project_description }}";
 

@@ -57,18 +57,18 @@ overrides one):
 | `project_description` | A devenv-stdlib enabled project. | README intro, flake description |
 | `stdlib_ref` | `main` | Pins `github:devenv-stdlib/devenv-stdlib/<ref>` (tag or SHA) |
 | `devenv_version` | `2.4.0` | `devenv` modules tag and `devenv.latestVersion` |
-| `enable_python` / `python_min` | `true` / `3.14` | Python presets and `languages.python` |
-| `enable_rust` / `rust_min` | `false` / `1.98.0` | Rust presets and `languages.rust` |
-| `enable_go` / `go_min` | `false` / `1.27` | Go presets and `languages.go` |
-| `enable_javascript` / `nodejs_min` | `false` / `26` | JS presets and `languages.javascript` |
+| `enable_python` / `python_min` | `true` / `3.14` | `languages.python` + `supported.python.min`; adds `nixpkgs-python` |
+| `enable_rust` / `rust_min` | `false` / `1.98.0` | `languages.rust` + `supported.rust.*`; adds `rust-overlay` |
+| `enable_go` / `go_min` | `false` / `1.27` | `languages.go` + `supported.go.min` |
+| `enable_javascript` / `nodejs_min` | `false` / `26` | `languages.javascript` + `supported.javascript.*` |
 | `enable_ci` | `true` | `.github/workflows/ci.yml` running `devenv test` |
 | `enable_starter_presets` | `true` | `presets/starter/` enabled in `devenv.nix` |
 | `enable_agent_docs` | `true` | `AGENTS.md` pointing agents at the stdlib skills |
 | `enable_devcontainer` | `false` | `.devcontainer/devcontainer.json` |
 
 Version defaults track non-EOL releases in the pin's
-`modules/languages/catalog.json`; a version that is EOL or missing there fails
-evaluation with a named error.
+`modules/languages/catalog.json`; with the starter presets enabled, an EOL or
+unknown version fails evaluation with the exact bound named.
 
 ## Updating a project
 
@@ -101,12 +101,14 @@ render, the new render and your project.
 │   ├── README.md.jinja
 │   ├── AGENTS.md.jinja
 │   ├── .gitignore.jinja
+│   ├── .proselintrc.json
+│   ├── commitlint.config.mjs
 │   ├── .github/workflows/ci.yml.jinja
 │   ├── .devcontainer/devcontainer.json.jinja
 │   ├── presets/
 │   │   ├── README.md.jinja
 │   │   └── starter/{baseline,ci,languages,quality}.nix.jinja
-│   └── tools/{README.md,hello.nix}.jinja
+│   └── tools/README.md.jinja
 ├── LICENSE
 └── README.md
 ```
