@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Render the Copier template with one answer set and check the result.
+#
+# Usage: scripts/ci-render-check.sh [default|rust-only]
+#
+# Runs locally and in CI (.github/workflows/ci.yml). Requires copier 9.x and
+# python3 with PyYAML.
+set -euo pipefail
+
+answer_set="${1:-default}"
+
+case "$answer_set" in
+  default)
+    answers=()
+    ;;
+  rust-only)
+    answers=(
+      --data enable_python=false
+      --data enable_rust=true
+      --data enable_go=false
+      --data enable_javascript=false
+      --data rust_min=1.100.1
+    )
+    ;;
+  *)
+    echo "usage: $0 [default|rust-only]" >&2
+    exit 2
+    ;;
+esac
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+out="$workdir/render"
+
+echo "rendering: $answer_set"
+copier copy --defaults --trust --vcs-ref HEAD "$repo_root" "$out" \
+  --data stdlib_ref=main "${answers[@]}"
+
+for file in devenv.nix devenv.yaml .gitignore .copier-answers.yml; do
+  if [ ! -f "$out/$file" ]; then
+    echo "missing rendered file: $file" >&2
+    exit 1
+  fi
+done
+
+# The rendered workflow legitimately contains ${{ ... }}, which is GitHub
+# Actions syntax rather than an unrendered Jinja expression.
+jinja_exceptions=".github/workflows/ci.yml"
+while IFS= read -r -d '' file; do
+  rel="${file#"$out/"}"
+  if [ "$rel" = "$jinja_exceptions" ]; then
+    continue
+  fi
+  if grep -IqE '\{\{|\{%' "$file"; then
+    echo "unrendered Jinja marker in: $rel" >&2
+    exit 1
+  fi
+done < <(find "$out" -type f -print0)
+
+# Every rendered YAML document must parse.
+python3 - "$out" <<'PY'
+import pathlib
+import sys
+
+import yaml
+
+root = pathlib.Path(sys.argv[1])
+for path in sorted(root.rglob("*.yml")) + sorted(root.rglob("*.yaml")):
+    yaml.safe_load(path.read_text())
+PY
+
+# Tool state directories must be ignored in the rendered project.
+git -C "$out" init -q
+if ! git -C "$out" check-ignore -q .serena/project.yml; then
+  echo "not ignored: .serena/project.yml" >&2
+  exit 1
+fi
+if ! git -C "$out" check-ignore -q .devenv/x; then
+  echo "not ignored: .devenv/x" >&2
+  exit 1
+fi
+
+echo "ok: $answer_set"
