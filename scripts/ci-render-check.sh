@@ -81,4 +81,26 @@ if ! git -C "$out" check-ignore -q .devenv/x; then
   exit 1
 fi
 
+# Cargo output is ignored only when Rust is enabled (the answer sets above are
+# the two branches of the template's enable_rust conditional).
+if [ "$answer_set" = "rust-only" ]; then
+  if ! git -C "$out" check-ignore -q target/x; then
+    echo "not ignored: target/x (Rust enabled)" >&2
+    exit 1
+  fi
+elif git -C "$out" check-ignore -q target/x; then
+  echo "ignored: target/x (Rust disabled)" >&2
+  exit 1
+fi
+
+# No rendered Nix file may keep an all-ellipsis function header: statix
+# rewrites it to `_:` and nixfmt then joins the brace, so the first treefmt run
+# is not idempotent.
+while IFS= read -r -d '' file; do
+  if grep -Eq '\{[[:space:]]*\.\.\.[[:space:]]*}:' "$file"; then
+    echo "all-ellipsis header in: ${file#"$out/"}" >&2
+    exit 1
+  fi
+done < <(find "$out" -name '*.nix' -print0)
+
 echo "ok: $answer_set"
