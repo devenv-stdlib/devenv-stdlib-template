@@ -58,7 +58,7 @@ overrides one):
 | `stdlib_ref` | `main` | Pins `github:devenv-stdlib/devenv-stdlib/<ref>` (tag or SHA) |
 | `devenv_version` | `2.4.0` | `devenv` modules tag and `devenv.latestVersion` |
 | `enable_python` / `python_min` | `true` / `3.14` | `languages.python` + `supported.python.min`; adds `nixpkgs-python` |
-| `enable_rust` / `rust_min` | `false` / `1.98.0` | `languages.rust` + `supported.rust.*`; adds `rust-overlay` |
+| `enable_rust` / `rust_min` | `false` / `1.100.1` | `languages.rust` + `supported.rust.*`; adds `rust-overlay` |
 | `enable_go` / `go_min` | `false` / `1.27` | `languages.go` + `supported.go.min` |
 | `enable_javascript` / `nodejs_min` | `false` / `26` | `languages.javascript` + `supported.javascript.*` |
 | `enable_ci` | `true` | `.github/workflows/ci.yml` running `devenv test` |
