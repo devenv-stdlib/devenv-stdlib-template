@@ -11,18 +11,26 @@ code here - change the pin or your own presets instead.
 
 ## Agent skills
 
-The devenv-stdlib framework ships agent skills in the library repository
-(`.agents/skills/`, Cursor project scope): brainstorming, planning, TDD,
-debugging, review, OpenSpec and Spec Kit workflows. They are not copied into
-this project - they belong to the `devenv-stdlib` pin, and newer ones arrive
-when you bump it. Run your agent from the library checkout to use them there,
-or install a skill into this tree yourself with the Vercel skills CLI:
+devenv-stdlib treats agent skills as a first-class entity: a skill is a
+`SKILL.md` plus supporting files. This project declares none by default.
 
-```bash
-skills add <owner>/<repo> --skill <name> -a cursor -y
+To use skills here, add declaration files under `skills/` and pass the
+directory to the loader in `devenv.nix`:
+
+```nix
+skills = [ ./skills ];
 ```
 
-See the library's `docs/content/skills.md` for the catalog and sources.
+Each declaration adds a `skills.<name>.enable` option. Sources are pinned in
+`skills.lock.json` and installed under `.agents/skills/<namespace>/<name>/`:
+
+```bash
+devenv tasks run skills:update    # re-pin sources at upstream HEAD
+devenv tasks run skills:install   # materialize the enabled skills
+```
+
+Nothing installs skills at shell entry. See the library's
+`docs/content/skills.md` for declaration fields, the lock, and `stdlib.skills`.
 
 ## Ground rules
 
