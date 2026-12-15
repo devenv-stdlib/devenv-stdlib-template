@@ -23,6 +23,10 @@
   # presets/starter/ covers the 2.0 obligations for the enabled languages.
   presets.starter.baseline.enable = true;
 {%- endif %}
+{%- if enable_weave %}
+
+  presets.vcs.weave.enable = true;
+{%- endif %}
 
   # Project policy (all shipped by the loader above):
   # linters.nixfmt.enable = true;
