@@ -50,4 +50,8 @@ _: {
   # stdlib.policy.strict = false; # warn instead of fail globally
   # stdlib.policy.python.mode = "warn"; # strict | warn | off per family
   # stdlib.policy.ci.pipeline.graceUntil = "2026-12-31"; # ISO date, per id
+
+  # The status report prints on every shell entry; turn it off in agent
+  # sessions where the output costs tokens.
+  # stdlib.report.enterShell = false;
 }
