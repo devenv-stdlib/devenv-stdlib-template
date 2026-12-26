@@ -37,9 +37,13 @@ With it:
 # in the devenv-stdlib shell (ships copier), or with copier installed:
 copier copy gh:devenv-stdlib/devenv-stdlib-template my-project
 cd my-project
-git init && git add . && git commit -m "chore: scaffold from template"
+git init --object-format=sha256 && git add . && git commit -m "chore: scaffold from template"
 devenv shell        # first entry locks inputs into devenv.lock
 ```
+
+New projects use SHA-256 for Git objects. If you generate the template into an
+existing Git repository or a subdirectory of one, skip `git init`; the existing
+repository keeps its object format and history.
 
 From a local checkout of this template:
 
@@ -83,6 +87,9 @@ in real use; for local testing, run it from the directory the relative path was
 recorded against). Conflicting hunks are written inline (`<<<<<<< before
 updating` / `>>>>>>> after updating`) unless you pass `--conflict rej`.
 
+To update a SHA-256 project, use Copier from the devenv-stdlib development
+shell or install Copier 9.19.2 or later.
+
 Keep updates merge-friendly: the template never writes timestamps, random ids
 or other render-time junk, so every file is a clean 3-way merge between the old
 render, the new render and your project.
@@ -123,7 +130,8 @@ configuration without empty placeholder files.
 copier copy . /tmp/out --trust --defaults
 copier copy . /tmp/out-all --trust --defaults \
   -d enable_rust=true -d enable_go=true -d enable_javascript=true
-# then in /tmp/out: git init, commit, and copier update after editing the template
+# then in /tmp/out: git init --object-format=sha256, commit,
+# and copier update after editing the template
 ```
 
 ## License
