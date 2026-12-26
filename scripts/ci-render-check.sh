@@ -71,7 +71,11 @@ for path in sorted(root.rglob("*.yml")) + sorted(root.rglob("*.yaml")):
 PY
 
 # Tool state directories must be ignored in the rendered project.
-git -C "$out" init -q
+git -C "$out" init -q --object-format=sha256
+if [ "$(git -C "$out" rev-parse --show-object-format)" != "sha256" ]; then
+  echo "rendered project does not use SHA-256" >&2
+  exit 1
+fi
 if ! git -C "$out" check-ignore -q .serena/project.yml; then
   echo "not ignored: .serena/project.yml" >&2
   exit 1

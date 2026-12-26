@@ -191,8 +191,11 @@ _message_after_copy: |
 
   Next steps:
     cd <the directory you generated into>
-    git init && git add . && git commit -m "chore: scaffold from template"
+    git init --object-format=sha256 && git add . && git commit -m "chore: scaffold from template"
     devenv shell        # first entry locks inputs into devenv.lock
+
+  If this directory is already in a Git repository, keep that repository and
+  skip git init.
 
   Later, pull template changes (keeps your answers and local edits):
     copier update
